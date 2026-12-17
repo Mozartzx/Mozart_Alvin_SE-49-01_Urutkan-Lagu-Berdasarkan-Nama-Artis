@@ -110,4 +110,3 @@ AI digunakan untuk membantu penulisan kode awal, penyempurnaan tampilan, penguji
 
 - Maharshi Pandya. [*Spotify Tracks Dataset*](https://www.kaggle.com/datasets/maharshipandya/-spotify-tracks-dataset).
 - Tao Jiang, Ming Li, dan Paul Vitányi. [*Average-Case Complexity of Shellsort*](https://ir.cwi.nl/pub/1906/1906D.pdf).
-- Panduan desain Unslop oleh Damir Sokolovsky, CC BY 4.0. [Unslop](https://heydamir.design/unslop)
