@@ -92,8 +92,5 @@ Pada Merge Sort, untuk `n` pangkat dua, rekurensinya `T(1) = Θ(1)` dan `T(n) = 
 
 ## Referensi
 
-- Panduan *Deskripsi Tugas Besar Analisis Kompleksitas Algoritma*, khususnya petunjuk teknis dan ketentuan isi README.
-- *Topik Tubes AKA SE 49 01.xlsx*, sheet **Ketentuan Umum** dan **Bank Soal**, topik 3.
-- Materi kuliah CAK2BAB2 tentang notasi asimtotik, analisis algoritma iteratif, dan penyelesaian persamaan rekurensi.
 - Maharshi Pandya. [*Spotify Tracks Dataset*](https://www.kaggle.com/datasets/maharshipandya/-spotify-tracks-dataset).
 - Tao Jiang, Ming Li, dan Paul Vitányi. [*Average-Case Complexity of Shellsort*](https://ir.cwi.nl/pub/1906/1906D.pdf).
