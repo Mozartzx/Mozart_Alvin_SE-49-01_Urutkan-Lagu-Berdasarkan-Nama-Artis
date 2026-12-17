@@ -48,13 +48,6 @@ public/data/    Sampel dataset untuk penggunaan lokal
 screenshots/    Screenshot aplikasi dan gambar grafik pengujian
 ```
 
-## Screenshot aplikasi
-
-![Katalog setelah 256 lagu diurutkan berdasarkan artis dengan Merge Sort](screenshots/katalog.png)
-
-Di katalog, daftar lagu sudah berurutan A–Z. Panel pengaturan memilih Merge Sort dan panel hasil mencatat waktu serta jumlah perbandingan untuk 256 lagu.
-
-![Halaman pengujian dengan garis waktu Shell Sort dan Merge Sort](screenshots/pengujian.png)
 
 ## Metode pengujian dan grafik running time
 
