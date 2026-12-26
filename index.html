@@ -1,115 +1,114 @@
 <!doctype html>
 <html lang="id">
-  <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Lab pengurutan katalog lagu berdasarkan artis dengan Shell Sort dan Merge Sort.">
-    <title>Katalog A–Z | Lab AKA</title>
-  </head>
-  <body>
-    <a class="skip" href="#main">Lewati ke konten</a>
-    <div class="app-shell">
-      <header class="topbar">
-        <a class="brand" href="#katalog">Pengurutan Lagu Berdasarkan Nama Artis dengan Shell Sort dan Merge Sort</a>
-        <div class="header-actions">
-          <a class="dataset-link" href="https://www.kaggle.com/datasets/maharshipandya/-spotify-tracks-dataset" target="_blank" rel="noreferrer">Dataset Spotify <span aria-hidden="true">↗</span></a>
-          <button class="button theme-button" id="theme-button" type="button" aria-label="Tema terang" title="Tema terang"><span class="theme-icon" aria-hidden="true">☀︎</span></button>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fitur Urutkan Lagu berdasarkan Nama artis</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;display=swap">
+  <link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+  <header>
+    <nav aria-label="Navigasi utama">
+      <a class="merek" href="#pengaturan">
+        <svg viewBox="0 0 36 36" width="35" height="35" aria-hidden="true">
+          <rect width="36" height="36" rx="11" fill="currentColor"/>
+          <path d="M8 16v5m5-10v14m5-18v22m5-17v12m5-9v5" stroke="white" stroke-width="2.7" stroke-linecap="round"/>
+        </svg>
+        Fitur Urutkan Lagu berdasarkan Nama artis
+      </a>
+      <a class="sumber" href="https://www.kaggle.com/datasets/maharshipandya/-spotify-tracks-dataset" target="_blank" rel="noopener">Dataset Spotify ↗</a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="katalog">
+      <div class="judul">
+        <h1>Katalog lagu</h1>
+        <span id="jumlah-tersedia"></span>
+      </div>
+      <div class="panel panel-katalog">
+        <form id="pengaturan">
+          <label>Jumlah lagu
+            <select id="jumlah"></select>
+          </label>
+          <fieldset>
+            <legend>Algoritma</legend>
+            <label><input type="radio" name="algoritma" value="shell" checked>Shell Sort</label>
+            <label><input type="radio" name="algoritma" value="merge">Merge Sort</label>
+          </fieldset>
+          <button class="utama" type="submit">
+            <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M5 3v14m-3-3 3 3 3-3M10 5h8m-8 5h6m-6 5h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Urutkan A–Z
+          </button>
+        </form>
+        <div id="hasil-urut" hidden>
+          <span id="ringkasan" role="status"></span>
+          <button id="pulihkan">Urutan awal</button>
         </div>
-      </header>
-
-      <aside class="sidebar">
-        <nav class="navigation" aria-label="Halaman">
-          <a href="#katalog" data-page="katalog" aria-current="page">Katalog lagu</a>
-          <a href="#pengujian" data-page="pengujian">Pengujian</a>
-        </nav>
-        <div class="sidebar-meta"><span><strong>Ketua</strong> Fanan Agfian Mozart</span><span><strong>Anggota</strong> Alvin Bagaskara</span></div>
-      </aside>
-
-      <main id="main" class="workspace">
-        <div id="katalog" class="page">
-          <div class="page-heading">
-            <h1>Urutkan lagu berdasarkan artis</h1>
-          </div>
-          <div class="catalog-grid">
-            <section class="panel catalog" aria-labelledby="catalog-heading">
-              <header class="panel-header"><div><h2 id="catalog-heading">Daftar lagu</h2><p id="library-state" role="status">Memuat katalog</p></div><span class="library-order" id="library-order">Urutan sampel</span></header>
-              <div class="table-scroll">
-                <table aria-label="Lagu dari katalog Spotify">
-                  <thead><tr><th scope="col" class="row-number">#</th><th scope="col">Judul lagu</th><th scope="col">Artis</th><th scope="col" class="duration-cell">Durasi</th></tr></thead>
-                  <tbody id="tracks-body"></tbody>
-                </table>
-              </div>
-              <footer class="pager">
-                <span id="page-label" role="status">Memuat lagu</span>
-                <nav class="page-navigation" aria-label="Halaman daftar lagu">
-                  <button type="button" id="previous" class="button page-arrow" aria-label="Halaman sebelumnya" disabled>‹</button>
-                  <div id="page-numbers" class="page-numbers"></div>
-                  <span id="page-position" class="page-position" hidden></span>
-                  <button type="button" id="next" class="button page-arrow" aria-label="Halaman selanjutnya" disabled>›</button>
-                </nav>
-              </footer>
-            </section>
-
-            <div class="catalog-tools">
-              <section class="panel controls" aria-labelledby="sort-heading">
-                <h2 id="sort-heading">Pengaturan urut</h2>
-                <label for="catalog-size">Jumlah lagu</label>
-                <select id="catalog-size" disabled></select>
-                <fieldset id="strategy-options">
-                  <legend>Algoritma</legend>
-                  <label class="strategy"><input type="radio" name="strategy" value="shell" aria-describedby="shell-description" checked><span class="strategy-title">Shell Sort</span><small class="strategy-type">Iteratif</small><small class="strategy-description" id="shell-description">Menyisipkan lagu dengan jarak yang menyusut</small></label>
-                  <label class="strategy"><input type="radio" name="strategy" value="merge" aria-describedby="merge-description"><span class="strategy-title">Merge Sort</span><small class="strategy-type">Rekursif</small><small class="strategy-description" id="merge-description">Membagi daftar lalu menggabungkan hasilnya</small></label>
-                </fieldset>
-                <button type="button" id="sort-button" class="button primary" disabled>Urutkan A–Z</button>
-              </section>
-              <section class="result" aria-labelledby="sort-result-title">
-                <h2 id="sort-result-title">Pengurutan terakhir</h2>
-                <p id="sort-meta" role="status">Pilih algoritma untuk mengukur waktu urut</p>
-                <dl id="sort-metrics" hidden><div><dt>Waktu sekali urut</dt><dd id="sort-time"></dd></div><div><dt>Perbandingan</dt><dd id="sort-count"></dd></div></dl>
-                <p>Untuk algoritma dan jumlah lagu yang sama, jumlah perbandingan konsisten. Waktu dapat berubah setiap kali diukur.</p>
-              </section>
-            </div>
-          </div>
+        <div id="daftar-lagu" tabindex="0" role="region" aria-label="Isi katalog lagu">
+          <table class="katalog" aria-label="Daftar lagu">
+            <thead>
+              <tr><th>No.</th><th>Judul lagu</th><th id="kolom-artis">Artis</th><th>Album</th><th>Durasi</th></tr>
+            </thead>
+            <tbody id="baris-lagu"></tbody>
+          </table>
         </div>
+      </div>
+    </section>
 
-        <div id="pengujian" class="page" hidden>
-          <div class="page-heading benchmark-heading">
-            <div><h1>Perbandingan waktu</h1><p>Shell Sort dan Merge Sort pada 100 hingga 1.000 lagu</p></div>
-            <button type="button" id="benchmark-button" class="button primary" disabled>Jalankan pengujian</button>
-          </div>
-          <section class="panel benchmark" aria-labelledby="benchmark-title">
-            <div class="panel-header benchmark-top">
-              <div><h2 id="benchmark-title">Waktu pengurutan</h2><p id="benchmark-status" role="status">Jalankan pengujian untuk memperoleh hasil</p></div>
-              <fieldset id="case-controls" class="segments">
-                <legend class="sr-only">Skenario pengujian</legend>
-                <label><input type="radio" name="scenario" value="best" checked><span>Terbaik</span></label>
-                <label><input type="radio" name="scenario" value="average"><span>Rata-rata</span></label>
-                <label><input type="radio" name="scenario" value="worst"><span>Terburuk</span></label>
-              </fieldset>
-            </div>
-            <div class="chart-body">
-              <div id="empty-chart" class="chart-empty">
-                <span class="chart-mark" aria-hidden="true"><i></i><i></i><i></i></span>
-                <h3>Belum ada hasil pengujian</h3>
-                <p>Jalankan pengujian untuk melihat grafik kedua algoritma</p>
-              </div>
-              <progress id="benchmark-progress" aria-label="Progres pengujian" hidden></progress>
-              <canvas id="chart" width="960" height="350" role="img" aria-label="Grafik waktu dalam milidetik menurut jumlah lagu, dengan rincian pada tabel hasil" hidden></canvas>
-              <div id="chart-footer" class="chart-footer" hidden>
-                <div class="legend"><span class="shell-key">Shell Sort</span><span class="merge-key">Merge Sort</span></div>
-                <div class="exports"><button type="button" class="button" id="export-csv">Unduh CSV</button><button type="button" class="button" id="export-png">Unduh grafik</button></div>
-              </div>
-            </div>
-          </section>
-          <div class="bench-details">
-            <section class="panel bench-table" aria-labelledby="results-title"><header class="panel-header"><div><h2 id="results-title">Rincian pengukuran</h2><p id="scenario-description">Data diurutkan A–Z sebelum pengujian</p></div></header>
-              <div class="table-scroll"><table aria-label="Waktu dan jumlah perbandingan"><thead><tr><th scope="col">Lagu</th><th scope="col">Shell Sort</th><th scope="col">Merge Sort</th></tr></thead><tbody id="results-body"><tr><td colspan="3">Belum ada hasil</td></tr></tbody></table></div>
-            </section>
-            <section class="method" aria-labelledby="method-title"><h2 id="method-title">Metode pengujian</h2><dl><div><dt>Ukuran data</dt><dd>6 ukuran</dd></div><div><dt>Pengulangan</dt><dd>15 putaran</dd></div><div><dt>Satuan</dt><dd>Median milidetik</dd></div></dl><p>Setiap putaran mengukur 8 pengurutan. Penyalinan data, penghitungan perbandingan, dan pembuatan grafik dilakukan di luar interval waktu. Skenario terburuk memakai susunan khusus tiap algoritma.</p><p>Uji ulang memakai sampel dan susunan yang sama untuk setiap skenario. Waktu median bisa berubah mengikuti kondisi perangkat. Gunakan juga jumlah perbandingan di tabel untuk melihat banyaknya kerja kedua algoritma.</p></section>
+    <section id="pengujian">
+      <div class="judul">
+        <h2>Pengujian</h2>
+        <span id="status" role="status"></span>
+      </div>
+      <div class="panel kosong">Klik Urutkan A–Z untuk melihat hasil pengujian.</div>
+      <div id="hasil-uji" class="panel pengujian" tabindex="0" aria-label="Hasil pengujian" hidden>
+        <div class="alat-grafik" id="alat-grafik">
+          <h3>Waktu pengurutan</h3>
+          <label>Skenario
+            <select id="skenario">
+              <option value="terbaik">Terbaik</option>
+              <option value="rata" selected>Rata-rata</option>
+              <option value="terburuk">Terburuk</option>
+            </select>
+          </label>
+        </div>
+        <p id="keterangan"></p>
+        <div class="legenda">
+          <span>Waktu (ms)</span>
+          <span class="shell">Shell Sort</span>
+          <span class="merge">Merge Sort</span>
+        </div>
+        <div class="diagram" aria-hidden="true">
+          <canvas id="grafik"></canvas>
+        </div>
+        <div class="sumbu">Jumlah lagu</div>
+        <div class="rincian">
+          <h3>Rincian hasil pengujian</h3>
+          <p>Rata-rata per pengurutan dari 5 putaran × 10 salinan. Waktu dapat berubah mengikuti beban perangkat.</p>
+          <div class="gulir">
+            <table aria-label="Rata-rata waktu dan jumlah perbandingan artis">
+              <thead>
+                <tr><th rowspan="2">Lagu</th><th colspan="2">Shell Sort</th><th colspan="2">Merge Sort</th></tr>
+                <tr><th>Waktu (ms)</th><th>Perbandingan</th><th>Waktu (ms)</th><th>Perbandingan</th></tr>
+              </thead>
+              <tbody id="rincian"></tbody>
+            </table>
           </div>
         </div>
-      </main>
-    </div>
-    <script type="module" src="/src/main.js"></script>
-  </body>
+      </div>
+    </section>
+  </main>
+
+  <script src="src/data-lagu.js"></script>
+  <script src="src/algoritma.js"></script>
+  <script src="src/pengujian.js"></script>
+  <script src="src/grafik.js"></script>
+  <script src="src/katalog.js"></script>
+</body>
 </html>

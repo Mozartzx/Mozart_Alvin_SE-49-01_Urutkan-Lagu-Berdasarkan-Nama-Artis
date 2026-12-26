@@ -1,112 +1,61 @@
-# Pengurutan Lagu Berdasarkan Nama Artis dengan Shell Sort dan Merge Sort
+# Fitur Urutkan Lagu berdasarkan Nama artis
 
-Tugas Besar Analisis Kompleksitas Algoritma (CAK2BAB2) · SE-49-01 · Topik 3
+Buka **index.html** di browser. Jika memindahkan proyek, salin seluruh folder `AKA-Sederhana` agar browser tetap menemukan folder `src`. Semua data dan kode tersedia secara lokal.
 
-Katalog A–Z adalah web untuk mengurutkan lagu berdasarkan nama artis dan membandingkan Shell Sort dengan Merge Sort. Aplikasi berjalan di browser dengan Vite, HTML, CSS, dan JavaScript murni.
+## Latihan presentasi dengan 6 lagu
 
-## Anggota kelompok
+Pilih **6** di Jumlah lagu. Catat urutan awal dan coba urutkan di kertas. Pilih satu algoritma, klik **Urutkan A–Z**, lalu cocokkan hasil dan jumlah perbandingan. Ulangi dengan algoritma kedua. Setiap kali tombol diklik, program mengambil kembali sampel awal.
 
-| Nama lengkap | NIM | Peran |
-| --- | --- | --- |
-| Fanan Agfian Mozart | 103022530026 | Ketua |
-| Alvin Bagaskara | - | Anggota |
-
-## Studi kasus
-
-> Sebagai pengguna aplikasi musik, saya ingin mengurutkan daftar lagu berdasarkan nama artis, sehingga saya bisa menjelajahi katalog berdasarkan nama artis.
-
-Katalog memuat 2.400 lagu dari 114.000 baris **Spotify Tracks Dataset**. Sampel diacak dengan *seed* `490103`. ID yang berulang dan baris tanpa ID, judul, atau artis dilewati. Kedua algoritma membandingkan kolom `artists` dengan `Intl.Collator('id', { sensitivity: 'base' })`. Setiap lagu dipindahkan bersama judul, album, dan durasinya. [Dataset di Kaggle](https://www.kaggle.com/datasets/maharshipandya/-spotify-tracks-dataset) · [CSV sumber](https://huggingface.co/datasets/maharshipandya/spotify-tracks-dataset/blob/main/dataset.csv)
-
-## Algoritma dan rancangan aplikasi
-
-**Shell Sort iteratif** menyisipkan lagu di antara posisi yang berjarak `gap`. Jaraknya dimulai dari `⌊n/2⌋` dan dibagi dua setiap putaran sampai `1`. Pengurutan berlangsung langsung di array dengan ruang tambahan konstan.
-
-**Merge Sort rekursif** membagi daftar menjadi dua sampai setiap bagian berisi paling banyak satu lagu. Bagian-bagian itu lalu digabung dalam urutan alfabetis menggunakan satu buffer. Jika nama artis setara, lagu dari bagian kiri diambil dulu sehingga urutan awalnya terjaga.
-
-Kedua algoritma mengikuti kontrak `sort(tracks, compareArtists)` dalam **Strategy Pattern**. Saat pengguna memilih strategi, aplikasi mengirim salinan daftar, menjalankan fungsi pengurutan, lalu menampilkan hasil, durasi, dan jumlah perbandingan.
-
-## Menjalankan aplikasi secara lokal
-
-Siapkan Node.js `22.12+` dan browser. Buka terminal di direktori proyek dan ikuti langkah berikut.
-
-```bash
-npm ci
-npm run dev
-```
-
-Di PowerShell, gunakan `npm.cmd ci` dan `npm.cmd run dev` jika kebijakan eksekusi memblokir `npm.ps1`.
-
-Buka `http://127.0.0.1:5173` atau alamat yang muncul di terminal. Di **Katalog lagu**, pilih jumlah lagu dan salah satu algoritma. Di **Pengujian**, klik **Jalankan pengujian** untuk membandingkan keduanya, lalu pilih skenario untuk melihat grafik. Hasil bisa diunduh sebagai CSV atau gambar.
-
-Jalankan `npm test` untuk memeriksa pengurutan dan benchmark. `npm run build` menyiapkan hasil build di `dist/`.
+Untuk memudahkan penulisan, contoh ini menyingkat nama artis. Program membandingkan nama lengkap pada kolom `artis` dan memindahkan seluruh data lagu.
 
 ```text
-README.md       Laporan proyek
-index.html      Halaman aplikasi
-src/            Kode sumber aplikasi
-public/data/    Sampel dataset untuk penggunaan lokal
-screenshots/    Screenshot aplikasi dan gambar grafik pengujian
+Indeks   0         1     2           3      4      5
+Awal     Scooter   Roy   Cigarettes  Fear   Coti   Rain
 ```
 
+Buka [algoritma.js](src/algoritma.js). Setiap pemanggilan `bandingkanArtis` dihitung satu kali. Hasil negatif berarti artis pertama mendahului artis kedua. Nol berarti setara, sedangkan hasil positif berarti artis pertama berada setelah artis kedua. Pembanding mengabaikan perbedaan kapital dan aksen dasar.
 
-## Metode pengujian dan grafik running time
+### Shell Sort · 12 perbandingan
 
-`n` adalah jumlah lagu yang diurutkan dalam satu percobaan. Pengujian memakai enam ukuran, yaitu **100, 128, 256, 512, 768, dan 1.000 lagu**. Benchmark memilih artis berbeda menurut pembanding agar skenario Merge Sort dengan elemen yang saling berselang-seling bisa dibentuk dengan jelas. Setiap ukuran menggunakan subset dari sampel teracak yang sama.
+`jarak` dimulai dari pembulatan ke bawah 6 ÷ 2, yaitu 3. Simpan Fear dari indeks 3 sebagai `laguSisipan`. Bandingkan dengan Scooter di indeks 0. Geser Scooter ke indeks 3, lalu taruh Fear di indeks 0. Lanjutkan dari indeks 4.
 
-| Skenario | Cara menyiapkan data |
-| --- | --- |
-| *Best case* | Susun sampel secara alfabetis sebelum menjalankan strategi yang diukur. Pada Merge Sort standar, dua bagian yang sudah berurutan dapat mengurangi perbandingan saat penggabungan |
-| *Average case* | Acak susunan sampel asli beberapa kali dengan benih pengacakan yang dicatat. Pakai susunan awal yang sama untuk kedua algoritma pada setiap ulangan |
-| *Worst case* | Shell Sort memakai kandidat dengan jumlah perbandingan terbesar dari 32 susunan. Kandidatnya meliputi pola paritas, urutan terbalik, 15 susunan uji rata-rata, dan 15 susunan acak tambahan. Hasilnya adalah kasus terberat di antara kandidat yang dicoba. Merge Sort memakai susunan berselang-seling yang memaksimalkan jumlah perbandingan. Kedua strategi memakai lagu yang sama dengan permutasi berbeda |
+| Jarak | Indeks | Lagu sisipan | Urutan setelah disisipkan | Perbandingan |
+| --- | --- | --- | --- | ---: |
+| 3 | 3 | Fear | Fear, Roy, Cigarettes, Scooter, Coti, Rain | 1 |
+| 3 | 4 | Coti | Fear, Coti, Cigarettes, Scooter, Roy, Rain | 1 |
+| 3 | 5 | Rain | Fear, Coti, Cigarettes, Scooter, Roy, Rain | 1 |
+| 1 | 1 | Coti | Coti, Fear, Cigarettes, Scooter, Roy, Rain | 1 |
+| 1 | 2 | Cigarettes | Cigarettes, Coti, Fear, Scooter, Roy, Rain | 2 |
+| 1 | 3 | Scooter | Cigarettes, Coti, Fear, Scooter, Roy, Rain | 1 |
+| 1 | 4 | Roy | Cigarettes, Coti, Fear, Roy, Scooter, Rain | 2 |
+| 1 | 5 | Rain | Cigarettes, Coti, Fear, Rain, Roy, Scooter | 3 |
 
-Setelah pemanasan, Web Worker mengukur setiap ukuran dan skenario selama 15 putaran dengan `performance.now()`. Setiap putaran mengukur delapan pengurutan dari salinan yang sudah disiapkan. Strategi yang berjalan lebih dulu diganti bergantian. Grafik menampilkan median waktu per pengurutan dalam milidetik. Validasi hasil, hitung perbandingan, dan gambar grafik dilakukan di luar waktu ukur.
+Setiap putaran membagi dua jarak dan membulatkannya ke bawah. Urutannya 3 → 1 → 0. Saat jarak mencapai 0, perulangan berhenti. Dengan pola jarak ini, waktu terbaik Θ(n log n), waktu terburuk Θ(n²), dan ruang tambahan Θ(1) di dalam fungsi.
 
-Katalog mencatat waktu dari satu kali klik. Di Pengujian, **Uji ulang** memakai sampel dan susunan awal yang sama untuk setiap skenario. Jumlah perbandingan tetap konsisten pada browser yang sama. Waktu bisa berubah karena beban perangkat, optimasi JavaScript, dan resolusi timer.
+### Merge Sort · 10 perbandingan
 
-Sumbu X menunjukkan jumlah lagu dan sumbu Y menunjukkan median waktu eksekusi. Grafik berasal dari pengukuran lokal dan bisa dihasilkan kembali melalui halaman **Pengujian**. [CSV pengukuran](screenshots/hasil-pengujian-aka.csv)
+`tengah` membagi enam lagu menjadi dua bagian berisi tiga lagu. Setiap bagian berisi tiga lagu terbagi lagi menjadi satu dan dua lagu. Rekursi berhenti ketika panjang daftar paling banyak satu. Saat panggilan kembali, `gabungkan` melihat dua lagu terdepan yang belum diambil.
 
-![Grafik waktu Shell Sort dan Merge Sort untuk skenario terbaik](screenshots/grafik-best.png)
-![Grafik waktu Shell Sort dan Merge Sort untuk skenario rata-rata](screenshots/grafik-average.png)
-![Grafik waktu Shell Sort dan Merge Sort untuk skenario terburuk](screenshots/grafik-worst.png)
+| Kiri | Kanan | Hasil gabungan | Perbandingan |
+| --- | --- | --- | ---: |
+| Roy | Cigarettes | Cigarettes, Roy | 1 |
+| Scooter | Cigarettes, Roy | Cigarettes, Roy, Scooter | 2 |
+| Coti | Rain | Coti, Rain | 1 |
+| Fear | Coti, Rain | Coti, Fear, Rain | 2 |
+| Cigarettes, Roy, Scooter | Coti, Fear, Rain | Cigarettes, Coti, Fear, Rain, Roy, Scooter | 4 |
 
-## Kompleksitas algoritma
+Pada gabungan terakhir, ambil Cigarettes, Coti, Fear, lalu Rain. Bagian kanan habis. Salin Roy dan Scooter langsung dari kiri. Itu sebabnya enam lagu cukup digabung dengan empat perbandingan di langkah terakhir.
 
-Perkiraan di bawah memakai satu perbandingan nama artis dan satu pemindahan referensi lagu sebagai operasi berbiaya tetap. Biaya pembandingan string aktual tetap dapat memengaruhi waktu eksperimen.
+Ada sekitar log₂ n tingkat pembagian. Setiap tingkat memproses total n lagu, sehingga waktunya Θ(n log n). Ruang tambahan puncaknya Θ(n). `slice` membuat salinan bagian array, sedangkan `gabungkan` membuat array hasil.
 
-| Algoritma | Waktu terbaik | Waktu rata-rata | Waktu terburuk | Ruang tambahan algoritma |
-| --- | --- | --- | --- | --- |
-| Shell Sort iteratif dengan gap separuh | `Θ(n log n)` | Dianalisis dari distribusi input dan hasil uji. Batas atas `O(n²)` mengikuti batas terburuk | `O(n²)`, dan batas ini tercapai pada keluarga input tertentu | `Θ(1)` untuk inti pengurutan *in-place* |
-| Merge Sort rekursif standar | `Θ(n log n)` | `Θ(n log n)` | `Θ(n log n)` | `Θ(n)` untuk buffer, ditambah stack `Θ(log n)` |
+## Membaca pengujian
 
-Pada Shell Sort ada `Θ(log n)` putaran. Untuk data yang sudah terurut, tiap putaran tetap memeriksa `n − gap` posisi dengan sedikit perpindahan, sehingga waktunya `Θ(n log n)`. Pada ukuran pangkat dua, semua jarak sebelum `1` bernilai genap. Susunan yang menjaga masing-masing kelompok indeks genap dan ganjil tetap terurut tetapi menyimpan banyak inversi di antara kelompok tersebut dapat membuat putaran terakhir membutuhkan kerja kuadratik. [Jiang, Li, dan Vitányi, *Average-Case Complexity of Shellsort*](https://ir.cwi.nl/pub/1906/1906D.pdf)
+[Katalog](src/katalog.js) memilih satu fungsi melalui `strategi`. [Pengujian](src/pengujian.js) menjalankan keduanya pada 100, 128, 256, 512, 768, dan 1.000 lagu. Fungsi `ukurPengurutan` menerima fungsi algoritma dan data. Salinan siap sebelum `performance.now()` dipanggil. Timer mencakup pengurutan dan hitungan perbandingan. [Grafik](src/grafik.js) menampilkan rata-rata dari 5 putaran × 10 salinan per ukuran. Grafik dan tabel muncul otomatis setelah katalog diurutkan. Mengganti skenario langsung memperbarui keduanya.
 
-Pada Merge Sort, untuk `n` pangkat dua, rekurensinya `T(1) = Θ(1)` dan `T(n) = 2T(n/2) + Θ(n)`. Penggabungan dan penyalinan hasil memproses total `Θ(n)` elemen per tingkat. Ada `Θ(log n)` tingkat sehingga waktu totalnya `Θ(n log n)`. Implementasi selalu melakukan penggabungan, termasuk ketika masukan sudah alfabetis.
+- **Terbaik** memakai nama artis yang sudah terurut A–Z.
+- **Rata-rata** memakai lima susunan acak. Kedua algoritma mendapat urutan yang sama pada tiap putaran.
+- **Terburuk** memakai susunan berbeda untuk tiap algoritma. Shell Sort mengambil jumlah perbandingan tertinggi dari tujuh kandidat, yaitu urutan selang-seling, terbalik, dan lima acakan. Ini perkiraan empiris. Merge Sort memakai susunan berselang-seling pada setiap pembagian agar perbandingan maksimal. Untuk membandingkan waktu pada masukan identik, gunakan dua skenario pertama.
 
-## Analisis perbandingan dan mini ADR
+Klik **Urutkan A–Z** lagi untuk mengulang pengujian dengan susunan yang sama selama halaman terbuka. Memuat ulang halaman membuat sampel uji acak baru. Waktu bisa berubah mengikuti beban perangkat. Enam lagu kadang selesai lebih cepat daripada ketelitian timer browser.
 
-Pengukuran dilakukan pada **11 Desember 2026 pukul 02.22 WIB** di Chrome 158 *headless*, Windows 11, dan Intel Core Ultra 9 285H menggunakan build produksi yang dijalankan secara lokal.
-
-| Ukuran dan skenario | Shell Sort | Merge Sort |
-| --- | ---: | ---: |
-| 100 lagu, rata-rata | 0,150 ms | 0,088 ms |
-| 512 lagu, terburuk | 5,125 ms | 0,638 ms |
-| 1.000 lagu, terbaik | 1,213 ms | 0,775 ms |
-| 1.000 lagu, rata-rata | 2,363 ms | 1,438 ms |
-| 1.000 lagu, terburuk | 2,863 ms | 1,663 ms |
-
-Pada skenario rata-rata, waktu Merge Sort naik sekitar 16,4 kali dari 100 ke 1.000 lagu. Fungsi `n log n` naik 15 kali pada rentang yang sama, sehingga hasil uji sejalan dengan prediksi pertumbuhan teori. Shell Sort rata-rata membutuhkan 16.577 perbandingan pada 768 lagu dan 15.114 pada 1.000 lagu. Jumlah dan nilai *gap* berubah antarukuran dan memengaruhi jumlah pergeseran. Pada input terberat yang diuji untuk 512 lagu, Shell Sort melakukan 36.992 perbandingan dan Merge Sort melakukan 4.097 perbandingan pada konstruksi input terberatnya sendiri.
-
-Merge Sort mencatat median lebih rendah pada seluruh kombinasi di pengukuran ini. Hasil dipengaruhi lingkungan browser, resolusi timer, biaya `Intl.Collator`, dan susunan lagu. Enam titik pengukuran menunjukkan perilaku pada sampel ini, sedangkan kelas asimtotik diturunkan dari analisis kode. [CSV pengukuran](screenshots/hasil-pengujian-aka.csv)
-
-### Mini ADR untuk katalog yang bertambah
-
-Merge Sort dipilih untuk katalog yang bertambah besar selama memori untuk buffer tersedia. Pada pengujian ini, median waktunya lebih rendah dan implementasinya mempunyai batas `Θ(n log n)`. Shell Sort tetap layak dipertimbangkan ketika ruang tambahan terbatas karena pengurutan intinya memakai `Θ(1)` ruang. Untuk pola `gap` yang dipakai proyek ini, masukan tertentu bisa membuat waktu Shell Sort tumbuh kuadratik.
-
-## Bantuan dalam pengerjaan
-
-AI digunakan untuk membantu penulisan kode awal, penyempurnaan tampilan, pengujian lokal, dan penyuntingan README.
-
-## Referensi
-
-- Maharshi Pandya. [*Spotify Tracks Dataset*](https://www.kaggle.com/datasets/maharshipandya/-spotify-tracks-dataset).
-- Tao Jiang, Ming Li, dan Paul Vitányi. [*Average-Case Complexity of Shellsort*](https://ir.cwi.nl/pub/1906/1906D.pdf).
+[Data lokal](src/data-lagu.js) memuat 2.400 lagu dari sampel proyek awal. Kolom `artists` disimpan sebagai `artis`. Katalog mempertahankan lagu dengan nama artis yang sama. Pengujian memilih satu lagu per nama artis agar tiap nama memiliki peringkat berbeda. [Spotify Tracks Dataset](https://www.kaggle.com/datasets/maharshipandya/-spotify-tracks-dataset)
