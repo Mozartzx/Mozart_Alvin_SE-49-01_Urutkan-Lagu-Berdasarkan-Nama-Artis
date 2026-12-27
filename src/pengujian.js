@@ -5,16 +5,16 @@ const jumlahSalinan = 10;
 // Katalog dan pengujian menerima fungsi pengurutan dengan cara yang sama.
 // Salinan dibuat sebelum timer karena Shell Sort mengubah array masukan.
 function ukurPengurutan(algoritma, masukan, banyakSalinan = 1) {
-  const salinan = [];
+  const salinan = new Array(banyakSalinan);
   for (let nomor = 0; nomor < banyakSalinan; nomor++) {
-    salinan.push(masukan.slice());
+    salinan[nomor] = masukan.slice();
   }
 
   let hasil;
   jumlahPerbandingan = 0;
   const mulai = performance.now();
-  for (const daftar of salinan) {
-    hasil = algoritma(daftar);
+  for (let nomor = 0; nomor < banyakSalinan; nomor++) {
+    hasil = algoritma(salinan[nomor]);
   }
   const selesai = performance.now();
 
@@ -77,10 +77,12 @@ function pilihTerberatShell(terurut, susunanAcak) {
     selangSeling.push(terurut[indeks]);
   }
 
-  const kandidat = [selangSeling, terurut.slice().reverse(), ...susunanAcak];
+  const terbalik = terurut.slice().reverse();
+  const kandidat = [selangSeling, terbalik].concat(susunanAcak);
   let terbanyak = -1;
   let terberat;
-  for (const daftar of kandidat) {
+  for (let indeks = 0; indeks < kandidat.length; indeks++) {
+    const daftar = kandidat[indeks];
     jumlahPerbandingan = 0;
     shellSort(daftar.slice());
     if (jumlahPerbandingan > terbanyak) {
@@ -91,23 +93,24 @@ function pilihTerberatShell(terurut, susunanAcak) {
   return terberat;
 }
 
-// Siapkan satu kali agar tombol Uji ulang memakai masukan yang sama.
+// Siapkan satu kali agar pengujian berikutnya memakai masukan yang sama.
 function siapkanPengujian() {
   const sampel = pilihSampel();
-  const kumpulan = [];
-  for (const ukuran of ukuranUji) {
+  const kumpulan = new Array(ukuranUji.length);
+  for (let indeks = 0; indeks < ukuranUji.length; indeks++) {
+    const ukuran = ukuranUji[indeks];
     const terurut = mergeSort(sampel.slice(0, ukuran));
-    const acak = [];
+    const acak = new Array(jumlahPutaran);
     for (let putaran = 0; putaran < jumlahPutaran; putaran++) {
-      acak.push(acakLagu(terurut));
+      acak[putaran] = acakLagu(terurut);
     }
-    kumpulan.push({
-      ukuran,
-      terurut,
-      acak,
+    kumpulan[indeks] = {
+      ukuran: ukuran,
+      terurut: terurut,
+      acak: acak,
       terberatShell: pilihTerberatShell(terurut, acak),
       terburukMerge: susunTerburukMerge(terurut)
-    });
+    };
   }
   return kumpulan;
 }

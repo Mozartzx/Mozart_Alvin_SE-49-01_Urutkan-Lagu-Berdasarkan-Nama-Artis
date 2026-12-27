@@ -46,11 +46,11 @@ Setiap putaran membagi dua jarak dan membulatkannya ke bawah. Urutannya 3 → 1 
 
 Pada gabungan terakhir, ambil Cigarettes, Coti, Fear, lalu Rain. Bagian kanan habis. Salin Roy dan Scooter langsung dari kiri. Itu sebabnya enam lagu cukup digabung dengan empat perbandingan di langkah terakhir.
 
-Ada sekitar log₂ n tingkat pembagian. Setiap tingkat memproses total n lagu, sehingga waktunya Θ(n log n). Ruang tambahan puncaknya Θ(n). `slice` membuat salinan bagian array, sedangkan `gabungkan` membuat array hasil.
+Ada sekitar log₂ n tingkat pembagian. Setiap tingkat memproses total n lagu, sehingga waktunya Θ(n log n). Ruang tambahan puncaknya Θ(n). Dua perulangan `for` menyalin lagu ke bagian kiri dan kanan. Saat menggabungkan, `indeksKiri` dan `indeksKanan` menunjuk lagu yang akan dibandingkan, sedangkan `indeksHasil` menunjuk tempat menulis lagu berikutnya.
 
 ## Membaca pengujian
 
-[Katalog](src/katalog.js) memilih satu fungsi melalui `strategi`. [Pengujian](src/pengujian.js) menjalankan keduanya pada 100, 128, 256, 512, 768, dan 1.000 lagu. Fungsi `ukurPengurutan` menerima fungsi algoritma dan data. Salinan siap sebelum `performance.now()` dipanggil. Timer mencakup pengurutan dan hitungan perbandingan. [Grafik](src/grafik.js) menampilkan rata-rata dari 5 putaran × 10 salinan per ukuran. Grafik dan tabel muncul otomatis setelah katalog diurutkan. Mengganti skenario langsung memperbarui keduanya.
+[Katalog](src/katalog.js) memilih `shellSort` atau `mergeSort` dengan `if/else` dan mengirim fungsi terpilih ke `ukurPengurutan` (pola Strategy). [Pengujian](src/pengujian.js) menjalankan keduanya pada 100, 128, 256, 512, 768, dan 1.000 lagu. Fungsi `ukurPengurutan` menerima fungsi algoritma dan data. Salinan siap sebelum `performance.now()` dipanggil. Timer mencakup pengurutan dan hitungan perbandingan. [Grafik](src/grafik.js) menampilkan rata-rata dari 5 putaran × 10 salinan per ukuran. Grafik dan tabel muncul otomatis setelah katalog diurutkan. Mengganti skenario langsung memperbarui keduanya.
 
 - **Terbaik** memakai nama artis yang sudah terurut A–Z.
 - **Rata-rata** memakai lima susunan acak. Kedua algoritma mendapat urutan yang sama pada tiap putaran.

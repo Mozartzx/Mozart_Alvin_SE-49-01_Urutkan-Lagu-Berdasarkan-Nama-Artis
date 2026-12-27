@@ -45,26 +45,38 @@ function tampilkanUrutanAwal() {
 }
 
 function urutkanKatalog() {
-  const strategi = { shell: shellSort, merge: mergeSort };
   const pilihan = pengaturan.elements.algoritma.value;
-  const algoritma = strategi[pilihan];
+  let algoritma;
+  let nama;
+
+  if (pilihan === "shell") {
+    algoritma = shellSort;
+    nama = "Shell Sort";
+  } else {
+    algoritma = mergeSort;
+    nama = "Merge Sort";
+  }
 
   // Setiap klik dimulai dari sampel asli, termasuk setelah berganti algoritma.
   const sampel = dataLagu.slice(0, Number(pilihanJumlah.value));
   const hasil = ukurPengurutan(algoritma, sampel);
   tampilkanLagu(hasil.lagu);
 
-  const nama = pilihan === "shell" ? "Shell Sort" : "Merge Sort";
-  const waktu = hasil.waktu.toLocaleString("id-ID", { maximumFractionDigits: 3 });
-  const durasi = hasil.waktu === 0 ? "di bawah resolusi timer" : waktu + " ms";
+  let durasi = "di bawah resolusi timer";
+  if (hasil.waktu > 0) {
+    durasi = angka(hasil.waktu) + " ms";
+  }
+
   document.getElementById("hasil-urut").hidden = false;
   document.getElementById("kolom-artis").textContent = "Artis ↑";
   document.getElementById("ringkasan").textContent =
-    `${nama} · ${durasi} · ${hasil.perbandingan} perbandingan`;
+    nama + " · " + durasi + " · " + hasil.perbandingan + " perbandingan";
 }
 
 // Enam lagu untuk latihan tracing, enam ukuran uji, atau seluruh katalog.
-for (const ukuran of [6, ...ukuranUji, dataLagu.length]) {
+const pilihanUkuran = [6].concat(ukuranUji, dataLagu.length);
+for (let indeks = 0; indeks < pilihanUkuran.length; indeks++) {
+  const ukuran = pilihanUkuran[indeks];
   pilihanJumlah.add(new Option(ukuran.toLocaleString("id-ID"), ukuran));
 }
 pilihanJumlah.value = "100";

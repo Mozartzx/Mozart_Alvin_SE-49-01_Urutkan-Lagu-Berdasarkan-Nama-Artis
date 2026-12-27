@@ -7,7 +7,7 @@ function bandingkanArtis(laguPertama, laguKedua) {
   return pembandingNama.compare(laguPertama.artis, laguKedua.artis);
 }
 
-// SHELL SORT — sisipkan lagu dengan jarak yang makin kecil.
+// Shell Sort menyisipkan lagu dengan jarak yang makin kecil.
 function shellSort(daftarLagu) {
   let jarak = Math.floor(daftarLagu.length / 2);
 
@@ -38,7 +38,7 @@ function shellSort(daftarLagu) {
   return daftarLagu;
 }
 
-// MERGE SORT — bagi daftar, urutkan kedua bagian, lalu gabungkan.
+// Merge Sort membagi daftar, mengurutkan kedua bagian, lalu menggabungkannya.
 function mergeSort(daftarLagu) {
   // Basis rekursi. Daftar kosong atau satu lagu sudah terurut.
   if (daftarLagu.length <= 1) {
@@ -46,8 +46,17 @@ function mergeSort(daftarLagu) {
   }
 
   const tengah = Math.floor(daftarLagu.length / 2);
-  const bagianKiri = daftarLagu.slice(0, tengah);
-  const bagianKanan = daftarLagu.slice(tengah);
+  const bagianKiri = new Array(tengah);
+  const bagianKanan = new Array(daftarLagu.length - tengah);
+
+  for (let indeks = 0; indeks < bagianKiri.length; indeks++) {
+    bagianKiri[indeks] = daftarLagu[indeks];
+  }
+
+  // Indeks 0 di bagian kanan berasal dari indeks tengah di daftar awal.
+  for (let indeks = 0; indeks < bagianKanan.length; indeks++) {
+    bagianKanan[indeks] = daftarLagu[tengah + indeks];
+  }
 
   const kiriTerurut = mergeSort(bagianKiri);
   const kananTerurut = mergeSort(bagianKanan);
@@ -56,9 +65,10 @@ function mergeSort(daftarLagu) {
 }
 
 function gabungkan(kiri, kanan) {
-  const hasil = [];
+  const hasil = new Array(kiri.length + kanan.length);
   let indeksKiri = 0;
   let indeksKanan = 0;
+  let indeksHasil = 0;
 
   while (indeksKiri < kiri.length && indeksKanan < kanan.length) {
     const laguKiri = kiri[indeksKiri];
@@ -66,23 +76,26 @@ function gabungkan(kiri, kanan) {
 
     // Saat nama artis setara, ambil dari kiri untuk menjaga urutan awal.
     if (bandingkanArtis(laguKiri, laguKanan) <= 0) {
-      hasil.push(laguKiri);
+      hasil[indeksHasil] = laguKiri;
       indeksKiri++;
     } else {
-      hasil.push(laguKanan);
+      hasil[indeksHasil] = laguKanan;
       indeksKanan++;
     }
+    indeksHasil++;
   }
 
   // Setelah salah satu sisi habis, salin sisa lagu dari sisi lainnya.
   while (indeksKiri < kiri.length) {
-    hasil.push(kiri[indeksKiri]);
+    hasil[indeksHasil] = kiri[indeksKiri];
     indeksKiri++;
+    indeksHasil++;
   }
 
   while (indeksKanan < kanan.length) {
-    hasil.push(kanan[indeksKanan]);
+    hasil[indeksHasil] = kanan[indeksKanan];
     indeksKanan++;
+    indeksHasil++;
   }
 
   return hasil;

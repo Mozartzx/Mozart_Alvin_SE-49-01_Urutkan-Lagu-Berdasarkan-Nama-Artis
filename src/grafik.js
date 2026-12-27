@@ -24,12 +24,14 @@ function gambarGaris(konteks, titik, warna) {
 
   konteks.beginPath();
   konteks.moveTo(titik[0].x, titik[0].y);
-  for (const posisi of titik.slice(1)) {
+  for (let indeks = 1; indeks < titik.length; indeks++) {
+    const posisi = titik[indeks];
     konteks.lineTo(posisi.x, posisi.y);
   }
   konteks.stroke();
 
-  for (const posisi of titik) {
+  for (let indeks = 0; indeks < titik.length; indeks++) {
+    const posisi = titik[indeks];
     konteks.beginPath();
     konteks.arc(posisi.x, posisi.y, 3, 0, 2 * Math.PI);
     konteks.fill();
@@ -54,14 +56,15 @@ function gambarGrafik() {
   konteks.textBaseline = "middle";
 
   let maksimum = 0;
-  for (const hasil of hasilTerakhir) {
+  for (let indeks = 0; indeks < hasilTerakhir.length; indeks++) {
+    const hasil = hasilTerakhir[indeks];
     maksimum = Math.max(maksimum, hasil.waktuShell, hasil.waktuMerge);
   }
 
   // Atur batas sumbu waktu agar memuat kedua hasil pengujian.
   const langkah = Math.max(0.01, Math.ceil(maksimum / 4 * 100) / 100);
   const batasWaktu = langkah * 4;
-  const batasJumlah = hasilTerakhir.at(-1).ukuran;
+  const batasJumlah = hasilTerakhir[hasilTerakhir.length - 1].ukuran;
   const kiri = 47;
   const kanan = lebar - 20;
   const atas = 14;
@@ -92,8 +95,13 @@ function gambarGrafik() {
     konteks.fillText(angka(jumlah), posisiTitik(jumlah, 0).x, bawah + 16);
   }
 
-  const titikShell = hasilTerakhir.map(hasil => posisiTitik(hasil.ukuran, hasil.waktuShell));
-  const titikMerge = hasilTerakhir.map(hasil => posisiTitik(hasil.ukuran, hasil.waktuMerge));
+  const titikShell = new Array(hasilTerakhir.length);
+  const titikMerge = new Array(hasilTerakhir.length);
+  for (let indeks = 0; indeks < hasilTerakhir.length; indeks++) {
+    const hasil = hasilTerakhir[indeks];
+    titikShell[indeks] = posisiTitik(hasil.ukuran, hasil.waktuShell);
+    titikMerge[indeks] = posisiTitik(hasil.ukuran, hasil.waktuMerge);
+  }
   gambarGaris(konteks, titikShell, gaya.getPropertyValue("--hijau").trim());
   gambarGaris(konteks, titikMerge, gaya.getPropertyValue("--biru").trim());
 }
@@ -104,7 +112,8 @@ function tampilkanGrafik(hasilUji) {
 
   const rincian = document.getElementById("rincian");
   rincian.replaceChildren();
-  for (const hasil of hasilUji) {
+  for (let indeks = 0; indeks < hasilUji.length; indeks++) {
+    const hasil = hasilUji[indeks];
     const baris = rincian.insertRow();
     tulisSel(baris, angka(hasil.ukuran));
     tulisSel(baris, angka(hasil.waktuShell));
@@ -138,9 +147,9 @@ function jalankanPengujian() {
       if (!dataUji) {
         dataUji = siapkanPengujian();
       }
-      const hasilUji = [];
-      for (const data of dataUji) {
-        hasilUji.push(ujiUkuran(data, skenario));
+      const hasilUji = new Array(dataUji.length);
+      for (let indeks = 0; indeks < dataUji.length; indeks++) {
+        hasilUji[indeks] = ujiUkuran(dataUji[indeks], skenario);
       }
       panelUji.hidden = false;
       panelUji.scrollTop = 0;
